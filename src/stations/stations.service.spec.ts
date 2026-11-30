@@ -158,6 +158,23 @@ describe('StationsService', () => {
       { q: 'sachsen', match: 'exact' },
       ['herbrum', 'genthin', 'dresden'],
     ],
+    ['uuids', { uuids: 'koeln,dresden' }, ['koeln', 'dresden']],
+    ['uuids in upper case', { uuids: 'KOELN' }, ['koeln']],
+    ['uuids with spaces', { uuids: ' koeln , dresden ' }, ['koeln', 'dresden']],
+    ['uuids, not by part', { uuids: 'koel' }, []],
+    ['unknown uuids', { uuids: 'bonn,kaub' }, []],
+    ['uuids with an unknown one', { uuids: 'bonn,dresden' }, ['dresden']],
+    [
+      'uuids and gewaesser',
+      { uuids: 'koeln,genthin,rossdorf', gewaesser: 'ehk' },
+      ['genthin', 'rossdorf'],
+    ],
+    [
+      'uuids alike with match=exact',
+      { uuids: 'koeln,dresden', match: 'exact' },
+      ['koeln', 'dresden'],
+    ],
+    ['uuids in stored order', { uuids: 'dresden,koeln' }, ['koeln', 'dresden']],
   ])('filters by %s', (_, query, expected) => {
     expect(search(query)).toEqual(expected);
   });

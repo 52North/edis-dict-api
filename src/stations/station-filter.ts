@@ -1,6 +1,7 @@
 import {
   FilterParameter,
   parseBbox,
+  splitUuids,
   StationQuery,
 } from '../query/station-query';
 import { PegelonlineStation, PegelonlineTimeseries } from './station.model';
@@ -177,7 +178,9 @@ const FILTERS: Record<FilterParameter, StationFilter> = {
       st.latitude <= maxLat
     );
   },
-  // the fields of all other parameters except bbox, plus uuid and longname, all as substrings, also with match=exact
+  // one of the listed stations, ignoring case; StationQueryPipe checks the format, unknown UUIDs match nothing
+  uuids: (st, term) => splitUuids(term).includes(st.uuid.toLowerCase()),
+  // the fields of all other parameters except bbox and uuids, plus uuid and longname, all as substrings, also with match=exact
   q: (st, term, _, lang) =>
     [
       st.uuid,

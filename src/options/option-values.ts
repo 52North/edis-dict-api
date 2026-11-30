@@ -9,8 +9,8 @@ import {
 } from '../stations/station-filter';
 import { PegelonlineStation } from '../stations/station.model';
 
-// q and bbox have no fixed values to list
-export type OptionParameter = Exclude<FilterParameter, 'q' | 'bbox'>;
+// q, bbox and uuids have no fixed values to list
+export type OptionParameter = Exclude<FilterParameter, 'q' | 'bbox' | 'uuids'>;
 
 /** A value of a search parameter with its alternative names, for grouped=true. */
 export class OptionGroup {

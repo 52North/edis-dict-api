@@ -72,6 +72,12 @@ export class StationQuery {
   @ApiProperty({
     required: false,
     description:
+      'Suche über eine Liste von Stations-UUIDs, durch Kommas getrennt, höchstens 100, ohne Groß- und Kleinschreibung. <code>match</code> wirkt nicht darauf, unbekannte UUIDs treffen nichts, und die Reihenfolge bleibt die von Pegelonline (z.B. <code>b475386c-30cc-453a-b3b7-1d17ace13595,8b4f9f7c-3376-4dd8-95c1-de55b1be4dfd</code> für Celle und Marklendorf)',
+  })
+  uuids?: string;
+  @ApiProperty({
+    required: false,
+    description:
       'Suche über alle verfügbaren Parameter (z.B. <code>Köln</code>)',
   })
   q?: string;
@@ -101,6 +107,11 @@ export const MATCH_MODES = ['contains', 'exact'];
 export const SORT_MODES = ['relevance'];
 /** A language with optional region and further subtags, e.g. en or de-CH. */
 export const LANGUAGE_TAG = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i;
+/** The most UUIDs uuids takes. */
+export const MAX_UUIDS = 100;
+/** A UUID like those of Pegelonline, in any case. */
+export const UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * The parameters that filter, match only sets how some of them compare, sort
@@ -135,4 +146,12 @@ export function parseBbox(bbox: string): Bbox | undefined {
     return undefined;
   }
   return [minLon, minLat, maxLon, maxLat];
+}
+
+/**
+ * The entries of "uuid,uuid,…", without surrounding spaces and in lower case,
+ * like the stored UUIDs. Empty entries stay, StationQueryPipe rejects them.
+ */
+export function splitUuids(uuids: string): string[] {
+  return uuids.split(',').map((uuid) => uuid.trim().toLowerCase());
 }

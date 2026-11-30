@@ -20,6 +20,7 @@ describe('facets', () => {
       { land: 'Sachsen', match: 'exact' as const },
       { parameter: 'WT' },
       { q: 'elbe', gewaesser: 'EHK' },
+      { uuids: 'koeln,dresden' },
     ]) {
       expect(facets(STATIONS, query, ['land']).count).toBe(
         searchStations(STATIONS, query).length,
@@ -52,6 +53,13 @@ describe('facets', () => {
       values: [{ value: 'Dresden', count: 1, alternatives: [], names: {} }],
       missing: 0,
     });
+  });
+
+  it('narrows the fields to the stations of uuids', () => {
+    expect(values({ uuids: 'koeln,dresden' }, 'land')).toEqual([
+      ['Nordrhein-Westfalen', 1],
+      ['Sachsen', 1],
+    ]);
   });
 
   it('narrows the other fields by a filter of parts of names', () => {

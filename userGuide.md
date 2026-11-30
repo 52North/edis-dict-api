@@ -77,6 +77,13 @@ Die Wasserstandsvorhersage hat das Kürzel `WV` (`Wasserstandvorhersage`) und ko
 Suche per String matching nach Stationen in der durch Koordinaten angegebenen Bounding Box (`minLon, minLat, maxLon, maxLat`). Erlaubt sind Längengrade von -180 bis 180 und Breitengrade von -90 bis 90, das Minimum darf nicht größer als das Maximum sein.
 > http://localhost:3000/search?bbox=7,52,8,53
 
+### uuids
+
+Suche nach den Stationen mit den angegebenen UUIDs, durch Kommas getrennt, höchstens 100. Groß- und Kleinschreibung und Leerzeichen um die Einträge spielen keine Rolle, Teile einer UUID treffen nicht. Unbekannte UUIDs treffen nichts. Die Treffer kommen in der Reihenfolge von Pegelonline, nicht in der der Liste. Zusammen mit anderen Parametern bleiben nur die Stationen der Liste, die auch diese erfüllen. Einen Eintrag, der keine UUID ist, einen leeren Eintrag und mehr als 100 UUIDs beantwortet die API mit HTTP 400.
+> http://localhost:3000/search?uuids=b475386c-30cc-453a-b3b7-1d17ace13595,8b4f9f7c-3376-4dd8-95c1-de55b1be4dfd
+
+liefert Celle und Marklendorf.
+
 ### q
 
 Allgemeiner Suchparameter, durch den alle vorhergehenden Parameter per String matching durchsucht werden
@@ -84,7 +91,7 @@ Allgemeiner Suchparameter, durch den alle vorhergehenden Parameter per String ma
 
 ### match
 
-Legt fest, wie `station`, `gewaesser`, `agency`, `land`, `country`, `einzugsgebiet`, `kreis` und `ort` vergleichen. Mit `contains` (Standard) finden sie auch Teile eines Namens, `land=Sachsen` also auch Niedersachsen und Sachsen-Anhalt. Mit `exact` trifft nur der ganze Name oder eine ganze alternative Benennung, weiterhin ohne Groß- und Kleinschreibung. `q`, `number`, `parameter` und `bbox` bleiben unverändert. Andere Werte als `contains` und `exact` beantwortet die API mit HTTP 400.
+Legt fest, wie `station`, `gewaesser`, `agency`, `land`, `country`, `einzugsgebiet`, `kreis` und `ort` vergleichen. Mit `contains` (Standard) finden sie auch Teile eines Namens, `land=Sachsen` also auch Niedersachsen und Sachsen-Anhalt. Mit `exact` trifft nur der ganze Name oder eine ganze alternative Benennung, weiterhin ohne Groß- und Kleinschreibung. `q`, `number`, `parameter`, `bbox` und `uuids` bleiben unverändert. Andere Werte als `contains` und `exact` beantwortet die API mit HTTP 400.
 > http://localhost:3000/search?land=Sachsen&match=exact
 
 Auch Alternativen treffen nur ganz:

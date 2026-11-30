@@ -138,6 +138,19 @@ describe('Search API (e2e)', () => {
       'Parameter match must be contains or exact',
     ],
     ['an unknown sort', 'q=elbe&sort=name', 'Parameter sort must be relevance'],
+    [
+      'uuids with a name',
+      'uuids=koeln',
+      'Parameter uuids must be station UUIDs',
+    ],
+    [
+      'too many uuids',
+      `uuids=${Array.from(
+        { length: 101 },
+        (_, i) => `00000000-0000-0000-0000-${String(i).padStart(12, '0')}`,
+      ).join(',')}`,
+      'Parameter uuids takes at most 100 UUIDs',
+    ],
   ])('rejects %s', async (_, query, message) => {
     const res = await request(app.getHttpServer())
       .get(`/search?${query}`)
@@ -409,18 +422,21 @@ describe('Search API (e2e)', () => {
     );
   });
 
-  it('describes lang as optional parameter of the search', () => {
-    const document = SwaggerModule.createDocument(
-      app,
-      new DocumentBuilder().build(),
-    );
+  it.each(['lang', 'uuids'])(
+    'describes %s as optional parameter of the search',
+    (name) => {
+      const document = SwaggerModule.createDocument(
+        app,
+        new DocumentBuilder().build(),
+      );
 
-    expect(
-      document.paths['/search']?.get?.parameters?.find(
-        (p) => 'name' in p && p.name === 'lang',
-      ),
-    ).toMatchObject({ in: 'query', required: false });
-  });
+      expect(
+        document.paths['/search']?.get?.parameters?.find(
+          (p) => 'name' in p && p.name === name,
+        ),
+      ).toMatchObject({ in: 'query', required: false });
+    },
+  );
 
   it('searches and lists places', async () => {
     const search = await request(app.getHttpServer())
@@ -500,7 +516,15 @@ describe('Search API (e2e)', () => {
     >;
 
     expect(named('fields')).toMatchObject({ in: 'query', required: true });
-    for (const name of ['q', 'land', 'parameter', 'bbox', 'match', 'lang']) {
+    for (const name of [
+      'q',
+      'land',
+      'parameter',
+      'bbox',
+      'uuids',
+      'match',
+      'lang',
+    ]) {
       expect(named(name)).toMatchObject({ in: 'query', required: false });
     }
     expect(named('sort')).toBeUndefined();
@@ -539,6 +563,43 @@ describe('Search API (e2e)', () => {
       expect(res.body.stations[0].timeseries[1]).not.toHaveProperty(
         'sensorweblink',
       );
+    } finally {
+      store['stations'] = stations;
+    }
+  });
+
+  it('searches the stations of uuids, also for facets', async () => {
+    // the pipe takes only real UUIDs, the fixtures have short ones
+    const KOELN = 'a6ee8177-107b-47dd-bcfd-30960ccc6e9c';
+    const DRESDEN = '70272185-b2b3-4178-96b8-43bea330dcae';
+    const REAL: Record<string, string> = { koeln: KOELN, dresden: DRESDEN };
+    const store = app.get(StationStore);
+    const stations = store['stations'];
+    store['stations'] = structuredClone(stations).map((st) => ({
+      ...st,
+      uuid: REAL[st.uuid] ?? st.uuid,
+    }));
+
+    try {
+      const res = await request(app.getHttpServer())
+        .get('/search')
+        .query({
+          uuids: `${DRESDEN.toUpperCase()},${KOELN},00000000-0000-0000-0000-000000000000`,
+        })
+        .expect(200);
+
+      // in stored order, the unknown UUID matches nothing
+      expect(uuids(res)).toEqual([KOELN, DRESDEN]);
+
+      const facets = await request(app.getHttpServer())
+        .get('/facets')
+        .query({ fields: 'land', uuids: `${KOELN},${DRESDEN}` })
+        .expect(200);
+
+      expect(facets.body.count).toBe(2);
+      expect(
+        facets.body.facets.land.values.map((v: { value: string }) => v.value),
+      ).toEqual(['Nordrhein-Westfalen', 'Sachsen']);
     } finally {
       store['stations'] = stations;
     }
